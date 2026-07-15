@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>百家姓查询 - 看看你们的姓氏相隔多远</title>
+<style>
+  :root {
+    --gold: #C9A96E;
+    --gold-light: #F5E6CA;
+    --red: #B22222;
+    --red-dark: #8B0000;
+    --bg: #FFF8F0;
+    --card-bg: #FFFFFF;
+    --text: #3D2B1F;
+    --text-light: #8B7355;
+    --accent: #D4A574;
+    --shadow: 0 4px 20px rgba(139, 69, 19, 0.08);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+    background: linear-gradient(180deg, #FFF8F0 0%, #FDF0E0 30%, #FFF5EC 60%, #FFF8F0 100%);
+    min-height: 100vh;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* 顶部装饰 */
+  .top-ornament {
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg, var(--red), var(--gold), var(--red));
+    position: fixed;
+    top: 0;
+    z-index: 100;
+  }
+
+  /* 主容器 */
+  .container {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* 头部 */
+  .header {
+    text-align: center;
+    padding: 28px 0 8px;
+    position: relative;
+  }
+  .header .icon {
+    font-size: 48px;
+    margin-bottom: 8px;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--red-dark), #C0392B);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+  }
+  .header .subtitle {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* 查询卡片 */
+  .query-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    margin-top: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(201, 169, 110, 0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .query-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--accent), var(--gold));
+    border-radius: 3px 3px 0 0;
+  }
+
+  /* 输入组 */
+  .input-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .input-wrapper {
+    flex: 1;
+    min-width: 100px;
+    position: relative;
+  }
+  .input-wrapper label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-light);
+    margin-bottom: 6px;
+    font-weight: 500;
+    letter-spacing: 1px;
+  }
+  .input-wrapper input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #E8DFD5;
+    border-radius: 12px;
+    font-size: 20px;
+    text-align: center;
+    font-family: inherit;
+    color: var(--text);
+    background: #FDFAF5;
+    transition: all 0.3s ease;
+    outline: none;
+    letter-spacing: 2px;
+  }
+  .input-wrapper input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px rgba(201, 169, 110, 0.1);
+    background: #FFF;
+  }
+  .input-wrapper input::placeholder {
+    color: #D0C8BC;
+    font-size: 14px;
+  }
+  .vs-icon {
+    font-size: 24px;
+    color: var(--gold);
+    font-weight: bold;
+    padding-top: 20px;
+    flex-shrink: 0;
+  }
+
+  /* 按钮 */
+  .btn-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    flex: 1;
+    min-width: 100px;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 2px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #B22222, #8B0000);
+    color: #FFF;
+    box-shadow: 0 4px 15px rgba(178, 34, 34, 0.3);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(178, 34, 34, 0.4);
+  }
+  .btn-primary:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(178, 34, 34, 0.3);
+  }
+  .btn-secondary {
+    background: #FFF;
+    color: var(--text);
+    border: 2px solid #E8DFD5;
+  }
+  .btn-secondary:hover {
+    background: #FDFAF5;
+    border-color: var(--gold);
+  }
+  .btn-random {
+    background: linear-gradient(135deg, #C9A96E, #B8944E);
+    color: #FFF;
+    font-size: 14px;
+    padding: 10px 16px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 10px rgba(201, 169, 110, 0.25);
+    flex: 0;
+    white-space: nowrap;
+  }
+  .btn-random:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(201, 169, 110, 0.35);
+  }
+
+  /* 结果卡片 */
+  .result-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 0;
+    margin-top: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(201, 169, 110, 0.15);
+    display: none;
+    overflow: hidden;
+    animation: slideUp 0.4s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .result-card.show { display: block; }
+  .result-header {
+    background: linear-gradient(135deg, #FDF8F0, #FFF5E8);
+    padding: 20px;
+    text-align: center;
+    border-bottom: 1px solid rgba(201, 169, 110, 0.15);
+  }
+  .result-distance {
+    font-size: 48px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--red-dark), #C0392B);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+  .result-distance small {
+    font-size: 16px;
+    font-weight: 400;
+    -webkit-text-fill-color: var(--text-light);
+  }
+  .result-surnames {
+    font-size: 18px;
+    color: var(--text);
+    margin-top: 6px;
+    letter-spacing: 2px;
+  }
+  .result-surnames .s1, .result-surnames .s2 {
+    font-weight: 700;
+    color: var(--red-dark);
+    font-size: 22px;
+  }
+  .result-body {
+    padding: 16px 20px;
+  }
+  .result-msg {
+    text-align: center;
+    font-size: 15px;
+    color: var(--text-light);
+    line-height: 1.6;
+  }
+  .result-msg .emoji {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 6px;
+  }
+  /* 可视化进度条 */
+  .progress-bar-wrap {
+    margin: 16px 0;
+    background: #F5EDE3;
+    border-radius: 8px;
+    height: 24px;
+    position: relative;
+    overflow: visible;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--gold-light), var(--gold), var(--accent));
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    min-width: 30px;
+  }
+  .progress-marker {
+    position: absolute;
+    top: -6px;
+    width: 12px;
+    height: 36px;
+    border-radius: 6px;
+    background: var(--red);
+    transform: translateX(-50%);
+    box-shadow: 0 2px 8px rgba(178, 34, 34, 0.3);
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+
+  /* 百家姓列表 */
+  .list-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(201, 169, 110, 0.1);
+  }
+  .list-card h3 {
+    font-size: 18px;
+    color: var(--red-dark);
+    margin-bottom: 12px;
+    text-align: center;
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .list-card h3::before,
+  .list-card h3::after {
+    content: '';
+    width: 30px;
+    height: 1px;
+    background: var(--gold);
+  }
+  .surname-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+    gap: 6px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .surname-grid .surname-item {
+    padding: 6px 2px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .surname-grid .surname-item:hover {
+    background: #FDF0E0;
+    color: var(--red-dark);
+    transform: scale(1.1);
+  }
+  .surname-grid .surname-item.highlight {
+    background: var(--red);
+    color: #FFF;
+    font-weight: 700;
+    border-radius: 8px;
+    animation: pulse 0.6s ease;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  .surname-grid .surname-item.in-between {
+    background: #FFF3E0;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .compound-section {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px dashed #E8DFD5;
+  }
+  .compound-section h4 {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 8px;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+  .compound-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    gap: 6px;
+    font-size: 13px;
+    text-align: center;
+  }
+  .compound-grid .surname-item {
+    padding: 6px 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .compound-grid .surname-item:hover {
+    background: #FDF0E0;
+    color: var(--red-dark);
+    transform: scale(1.05);
+  }
+  .compound-grid .surname-item.highlight {
+    background: var(--red);
+    color: #FFF;
+    font-weight: 700;
+  }
+  .compound-grid .surname-item.in-between {
+    background: #FFF3E0;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* 底部 */
+  .footer {
+    text-align: center;
+    padding: 24px 0 40px;
+    font-size: 12px;
+    color: var(--text-light);
+    letter-spacing: 1px;
+  }
+  .footer .share-tip {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #B8A898;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    background: rgba(61, 43, 31, 0.9);
+    color: #FFF;
+    padding: 12px 24px;
+    border-radius: 24px;
+    font-size: 14px;
+    letter-spacing: 1px;
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  /* 响应式 */
+  @media (max-width: 380px) {
+    .input-group { gap: 8px; }
+    .input-wrapper input { font-size: 18px; padding: 10px 12px; }
+    .vs-icon { font-size: 20px; }
+    .result-distance { font-size: 40px; }
+    .btn { font-size: 14px; padding: 12px 16px; }
+  }
+
+  /* 粒子特效 */
+  .particles {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    pointer-events: none;
+    z-index: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    font-size: 18px;
+    animation: fall linear forwards;
+    opacity: 0.6;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.4; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-ornament"></div>
+<div class="particles" id="particles"></div>
+
+<div class="container">
+  <!-- 头部 -->
+  <div class="header">
+    <span class="icon">📜</span>
+    <h1>百家姓查询</h1>
+    <p class="subtitle">看看你们的姓氏相隔多远</p>
+  </div>
+
+  <!-- 查询卡片 -->
+  <div class="query-card">
+    <div class="input-group">
+      <div class="input-wrapper">
+        <label>👤 你的姓氏</label>
+        <input type="text" id="surname1" placeholder="如：赵" maxlength="2" autocomplete="off">
+      </div>
+      <div class="vs-icon">VS</div>
+      <div class="input-wrapper">
+        <label>👤 TA的姓氏</label>
+        <input type="text" id="surname2" placeholder="如：李" maxlength="2" autocomplete="off">
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="doQuery()">🔍 查询</button>
+      <button class="btn btn-random" onclick="randomQuery()">🎲 随机</button>
+      <button class="btn btn-secondary" onclick="resetAll()">🔄 清空</button>
+    </div>
+  </div>
+
+  <!-- 结果卡片 -->
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <div class="result-distance" id="resultDistance">--</div>
+      <div class="result-surnames">
+        <span class="s1" id="rS1"></span> ↔ <span class="s2" id="rS2"></span>
+      </div>
+    </div>
+    <div class="result-body">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill" style="width: 0%;">
+          <div class="progress-marker" id="progressMarker1" style="left: 0%;"></div>
+          <div class="progress-marker" id="progressMarker2" style="left: 100%;"></div>
+        </div>
+      </div>
+      <div class="progress-label">
+        <span id="label1"></span>
+        <span id="label2"></span>
+      </div>
+      <div class="result-msg" id="resultMsg"></div>
+    </div>
+  </div>
+
+  <!-- 百家姓列表 -->
+  <div class="list-card">
+    <h3>📖 百家姓全表</h3>
+    <div class="surname-grid" id="singleGrid"></div>
+    <div class="compound-section">
+      <h4>📌 复姓</h4>
+      <div class="compound-grid" id="compoundGrid"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>💡 点击列表中的姓氏可快速填入</p>
+    <p class="share-tip">数据来源：传统《百家姓》· 共计 <span id="totalCount"></span> 个姓氏</p>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== 百家姓数据 ==========
+const baijiaxing = [
+  // 单姓 (408个)
+  '赵','钱','孙','李','周','吴','郑','王','冯','陈','褚','卫','蒋','沈','韩','杨',
+  '朱','秦','尤','许','何','吕','施','张','孔','曹','严','华','金','魏','陶','姜',
+  '戚','谢','邹','喻','柏','水','窦','章','云','苏','潘','葛','奚','范','彭','郎',
+  '鲁','韦','昌','马','苗','凤','花','方','俞','任','袁','柳','酆','鲍','史','唐',
+  '费','廉','岑','薛','雷','贺','倪','汤','滕','殷','罗','毕','郝','邬','安','常',
+  '乐','于','时','傅','皮','卞','齐','康','伍','余','元','卜','顾','孟','平','黄',
+  '和','穆','萧','尹','姚','邵','湛','汪','祁','毛','禹','狄','米','贝','明','臧',
+  '计','伏','成','戴','谈','宋','茅','庞','熊','纪','舒','屈','项','祝','董','梁',
+  '杜','阮','蓝','闵','席','季','麻','强','贾','路','娄','危','江','童','颜','郭',
+  '梅','盛','林','刁','钟','徐','邱','骆','高','夏','蔡','田','樊','胡','凌','霍',
+  '虞','万','支','柯','昝','管','卢','莫','经','房','裘','缪','干','解','应','宗',
+  '丁','宣','贲','邓','郁','单','杭','洪','包','诸','左','石','崔','吉','钮','龚',
+  '程','嵇','邢','滑','裴','陆','荣','翁','荀','羊','於','惠','甄','曲','家','封',
+  '芮','羿','储','靳','汲','邴','糜','松','井','段','富','巫','乌','焦','巴','弓',
+  '牧','隗','山','谷','车','侯','宓','蓬','全','郗','班','仰','秋','仲','伊','宫',
+  '宁','仇','栾','暴','甘','钭','厉','戎','祖','武','符','刘','景','詹','束','龙',
+  '叶','幸','司','韶','郜','黎','蓟','薄','印','宿','白','怀','蒲','邰','从','鄂',
+  '索','咸','籍','赖','卓','蔺','屠','蒙','池','乔','阴','鬱','胥','能','苍','双',
+  '闻','莘','党','翟','谭','贡','劳','逄','姬','申','扶','堵','冉','宰','郦','雍',
+  '卻','璩','桑','桂','濮','牛','寿','通','边','扈','燕','冀','郏','浦','尚','农',
+  '温','别','庄','晏','柴','瞿','阎','充','慕','连','茹','习','宦','艾','鱼','容',
+  '向','古','易','慎','戈','廖','庾','终','暨','居','衡','步','都','耿','满','弘',
+  '匡','国','文','寇','广','禄','阙','东','欧','殳','沃','利','蔚','越','夔','隆',
+  '师','巩','厍','聂','晁','勾','敖','融','冷','訾','辛','阚','那','简','饶','空',
+  '曾','毋','沙','乜','养','鞠','须','丰','巢','关','蒯','相','查','后','荆','红',
+  '游','竺','权','逯','盖','益','桓','公',
+  // 复姓 (96个)
+  '万俟','司马','上官','欧阳','夏侯','诸葛','闻人','东方',
+  '赫连','皇甫','尉迟','公羊','澹台','公冶','宗政','濮阳',
+  '淳于','单于','太叔','申屠','公孙','仲孙','轩辕','令狐',
+  '钟离','宇文','长孙','慕容','鲜于','闾丘','司徒','司空',
+  '丌官','司寇','仉督','子车','颛孙','端木','巫马','公西',
+  '漆雕','乐正','壤驷','公良','拓拔','夹谷','宰父','谷梁',
+  '晋楚','闫法','汝鄢','涂钦','段干','百里','东郭','南门',
+  '呼延','归海','羊舌','微生','岳帅','缑亢','况后','有琴',
+  '梁丘','左丘','东门','西门','商牟','佘佴','伯赏','南宫',
+  '墨哈','谯笪','年爱','阳佟','第五','言福'
+];
+
+// 姓类型标记
+const singleCount = 408; // 单姓数量
+
+// ========== DOM 元素 ==========
+const $s1 = document.getElementById('surname1');
+const $s2 = document.getElementById('surname2');
+const $resultCard = document.getElementById('resultCard');
+const $resultDistance = document.getElementById('resultDistance');
+const $rS1 = document.getElementById('rS1');
+const $rS2 = document.getElementById('rS2');
+const $resultMsg = document.getElementById('resultMsg');
+const $progressFill = document.getElementById('progressFill');
+const $progressMarker1 = document.getElementById('progressMarker1');
+const $progressMarker2 = document.getElementById('progressMarker2');
+const $label1 = document.getElementById('label1');
+const $label2 = document.getElementById('label2');
+const $singleGrid = document.getElementById('singleGrid');
+const $compoundGrid = document.getElementById('compoundGrid');
+const $totalCount = document.getElementById('totalCount');
+const $toast = document.getElementById('toast');
+
+// ========== 初始化 ==========
+function init() {
+  $totalCount.textContent = baijiaxing.length;
+  renderGrid();
+  createParticles();
+  // 回车键查询
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') doQuery();
+  });
+}
+
+// ========== 渲染百家姓列表 ==========
+function renderGrid(highlightIdx1 = -1, highlightIdx2 = -1) {
+  // 单姓
+  let singleHTML = '';
+  for (let i = 0; i < singleCount; i++) {
+    let cls = 'surname-item';
+    if (i === highlightIdx1 || i === highlightIdx2) cls += ' highlight';
+    else if (highlightIdx1 >= 0 && highlightIdx2 >= 0 &&
+             i > Math.min(highlightIdx1, highlightIdx2) &&
+             i < Math.max(highlightIdx1, highlightIdx2)) cls += ' in-between';
+    singleHTML += `<span class="${cls}" onclick="quickFill('${baijiaxing[i]}')" title="第${i+1}位">${baijiaxing[i]}</span>`;
+  }
+  $singleGrid.innerHTML = singleHTML;
+
+  // 复姓
+  let compoundHTML = '';
+  for (let i = singleCount; i < baijiaxing.length; i++) {
+    let cls = 'surname-item';
+    if (i === highlightIdx1 || i === highlightIdx2) cls += ' highlight';
+    else if (highlightIdx1 >= 0 && highlightIdx2 >= 0 &&
+             i > Math.min(highlightIdx1, highlightIdx2) &&
+             i < Math.max(highlightIdx1, highlightIdx2)) cls += ' in-between';
+    compoundHTML += `<span class="${cls}" onclick="quickFill('${baijiaxing[i]}')" title="第${i+1}位">${baijiaxing[i]}</span>`;
+  }
+  $compoundGrid.innerHTML = compoundHTML;
+}
+
+// ========== 快速填入 ==========
+function quickFill(surname) {
+  if (!$s1.value) {
+    $s1.value = surname;
+    $s1.focus();
+  } else if (!$s2.value) {
+    $s2.value = surname;
+    doQuery();
+  } else {
+    $s1.value = surname;
+    $s2.value = '';
+    $s2.focus();
+  }
+}
+
+// ========== 查找姓氏 ==========
+function findSurname(s) {
+  if (!s || !s.trim()) return -1;
+  s = s.trim();
+  // 精确匹配
+  const idx = baijiaxing.findIndex(item => item === s);
+  if (idx >= 0) return idx;
+  // 模糊匹配：包含关系
+  const fuzzyIdx = baijiaxing.findIndex(item => item.includes(s) || s.includes(item));
+  return fuzzyIdx;
+}
+
+// ========== 查询 ==========
+function doQuery() {
+  const s1 = $s1.value.trim();
+  const s2 = $s2.value.trim();
+
+  if (!s1 || !s2) {
+    showToast('请输入两个姓氏 🙏');
+    return;
+  }
+
+  const idx1 = findSurname(s1);
+  const idx2 = findSurname(s2);
+
+  if (idx1 < 0) {
+    showToast(`抱歉，未找到姓氏「${s1}」😔`);
+    shakeInput($s1);
+    return;
+  }
+  if (idx2 < 0) {
+    showToast(`抱歉，未找到姓氏「${s2}」😔`);
+    shakeInput($s2);
+    return;
+  }
+
+  if (idx1 === idx2) {
+    showResult(idx1, idx2, s1, s2);
+    return;
+  }
+
+  showResult(idx1, idx2, baijiaxing[idx1], baijiaxing[idx2]);
+}
+
+// ========== 显示结果 ==========
+function showResult(idx1, idx2, name1, name2) {
+  const distance = Math.abs(idx2 - idx1);
+  const between = distance > 0 ? distance - 1 : 0;
+  const total = baijiaxing.length;
+  const pos1 = idx1 + 1;
+  const pos2 = idx2 + 1;
+
+  $rS1.textContent = name1;
+  $rS2.textContent = name2;
+  $label1.textContent = `第${pos1}位`;
+  $label2.textContent = `第${pos2}位`;
+
+  if (distance === 0) {
+    $resultDistance.innerHTML = `同一个姓<small>！</small>`;
+    $resultMsg.innerHTML = `<span class="emoji">🤝</span>太巧了！<b>${name1}</b> 和 <b>${name2}</b> 是同一个姓氏！<br>你们五百年前是一家呀~`;
+    $progressFill.style.width = '4px';
+    $progressMarker1.style.left = ((idx1 / total) * 100) + '%';
+    $progressMarker2.style.left = ((idx1 / total) * 100) + '%';
+  } else {
+    $resultDistance.innerHTML = `${between} <small>个</small>`;
+    const pct1 = (idx1 / total) * 100;
+    const pct2 = (idx2 / total) * 100;
+    $progressFill.style.width = Math.abs(pct2 - pct1) + '%';
+    $progressFill.style.marginLeft = Math.min(pct1, pct2) + '%';
+    $progressMarker1.style.left = (pct1 < pct2 ? '0%' : '100%');
+    $progressMarker2.style.left = (pct1 < pct2 ? '100%' : '0%');
+
+    // 有趣的描述
+    let msgEmoji, msgText;
+    if (between <= 2) {
+      msgEmoji = '😍'; msgText = '你们的姓氏挨得很近，缘分不浅呀！';
+    } else if (between <= 10) {
+      msgEmoji = '😊'; msgText = '相隔不远，说明挺有缘分的~';
+    } else if (between <= 50) {
+      msgEmoji = '🤔'; msgText = '有点距离呢，不过有缘千里来相会！';
+    } else if (between <= 100) {
+      msgEmoji = '😮'; msgText = '相隔近百个姓氏，跨越了百家姓的大半江山！';
+    } else if (between <= 200) {
+      msgEmoji = '🌏'; msgText = '姓氏之间隔了很远，但相逢即是缘！';
+    } else {
+      msgEmoji = '🚀'; msgText = '哇！横跨大半个百家姓，这缘分跨越千山万水！';
+    }
+    $resultMsg.innerHTML = `<span class="emoji">${msgEmoji}</span>从「<b>${name1}</b>」到「<b>${name2}</b>」<br>中间相隔 <b style="color:#B22222;font-size:20px;">${between}</b> 个姓氏<br>${msgText}`;
+  }
+
+  $resultCard.classList.add('show');
+  $resultCard.style.animation = 'none';
+  $resultCard.offsetHeight; // reflow
+  $resultCard.style.animation = 'slideUp 0.4s ease';
+
+  // 高亮列表
+  renderGrid(idx1, idx2);
+
+  // 滚动到结果
+  $resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ========== 随机查询 ==========
+function randomQuery() {
+  const i1 = Math.floor(Math.random() * baijiaxing.length);
+  let i2 = Math.floor(Math.random() * baijiaxing.length);
+  // 确保不同
+  if (baijiaxing.length > 1) {
+    while (i2 === i1) i2 = Math.floor(Math.random() * baijiaxing.length);
+  }
+  $s1.value = baijiaxing[i1];
+  $s2.value = baijiaxing[i2];
+  doQuery();
+}
+
+// ========== 重置 ==========
+function resetAll() {
+  $s1.value = '';
+  $s2.value = '';
+  $resultCard.classList.remove('show');
+  renderGrid();
+  $s1.focus();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ========== Toast ==========
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  $toast.textContent = msg;
+  $toast.classList.add('show');
+  toastTimer = setTimeout(() => $toast.classList.remove('show'), 1800);
+}
+
+// ========== 输入框抖动 ==========
+function shakeInput(el) {
+  el.style.animation = 'none';
+  el.offsetHeight;
+  el.style.animation = 'shake 0.4s ease';
+  setTimeout(() => el.style.animation = '', 400);
+}
+
+// ========== 粒子特效 ==========
+function createParticles() {
+  const container = document.getElementById('particles');
+  const chars = ['赵','钱','孙','李','周','吴','郑','王','冯','陈','褚','卫'];
+  for (let i = 0; i < 20; i++) {
+    const particle = document.createElement('span');
+    particle.className = 'particle';
+    particle.textContent = chars[Math.floor(Math.random() * chars.length)];
+    particle.style.left = Math.random() * 100 + '%';
+    particle.style.animationDuration = (8 + Math.random() * 15) + 's';
+    particle.style.animationDelay = Math.random() * 12 + 's';
+    particle.style.fontSize = (12 + Math.random() * 16) + 'px';
+    particle.style.opacity = (0.1 + Math.random() * 0.25);
+    container.appendChild(particle);
+  }
+}
+
+// 添加抖动动画
+const shakeStyle = document.createElement('style');
+shakeStyle.textContent = `
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    50% { transform: translateX(8px); }
+    75% { transform: translateX(-4px); }
+  }
+`;
+document.head.appendChild(shakeStyle);
+
+// ========== 启动 ==========
+init();
+</script>
+</body>
+</html>
